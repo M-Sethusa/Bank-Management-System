@@ -16,7 +16,7 @@ public class Login extends JFrame implements ActionListener {
         setLayout(null);
 
         // Load the bank logo image from the "Bank Icons" folder on the classpath
-        ImageIcon image1 = new ImageIcon(ClassLoader.getSystemResource("Bank Icons/Bank Logo.png"));
+        ImageIcon image1 = new ImageIcon(ClassLoader.getSystemResource("Bank Icons/Bank logo.png"));
         Image image2 = image1.getImage().getScaledInstance(150, 100, Image.SCALE_SMOOTH);  // rescale image
         ImageIcon image3 = new ImageIcon(image2);   // converts ImageIcon back into a displayable JLabel because JLabel can't take plain 'Image'
 
@@ -83,6 +83,7 @@ public class Login extends JFrame implements ActionListener {
         setSize(800,480);   // define dimensions of frame
         setVisible(true);      // makes the JFrame visible to the user
         setLocationRelativeTo(null);   // centres the frame
+
     }
 
     // Controls action of a clicked button
