@@ -1,20 +1,23 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.*;
 import com.toedter.calendar.JDateChooser;
+import java.awt.event.*;
 
-public class SignUp_1 extends JFrame{
+public class SignUp_1 extends JFrame implements ActionListener{
 
     // Declaration
-    JLabel religion;
+    long random;
     JTextField usernameTF, fatherTF, emailTF, addressTF, cityTF, provinceTF, areaCodeTF;
+    JButton next;
+    JRadioButton married, unmarried, other, male, female;
+    JDateChooser dateChooser;
 
     SignUp_1() {
         setLayout(null);
 
         Random rand = new Random();
-        long random = Math.abs((rand.nextLong() % 9000L) + 1000L);    // generates a random 4-digit number that is always positive
+        random = Math.abs((rand.nextLong() % 9000L) + 1000L);    // generates a random 4-digit number that is always positive
 
         // Labels
         // 'Form'
@@ -60,7 +63,7 @@ public class SignUp_1 extends JFrame{
         add(birthDate);
 
         // Calender
-        JDateChooser dateChooser = new JDateChooser();
+        dateChooser = new JDateChooser();
         dateChooser.setBounds(300, 240, 400, 30);
         dateChooser.setForeground(new Color(105, 105, 105));
         add(dateChooser);
@@ -72,11 +75,11 @@ public class SignUp_1 extends JFrame{
         add(gender);
 
         // gender radio buttons
-        JRadioButton male = new JRadioButton("Male");
+        male = new JRadioButton("Male");
         male.setBounds(300, 290, 100, 30);
         add(male);
 
-        JRadioButton female = new JRadioButton("Female");
+        female = new JRadioButton("Female");
         female.setBounds(450, 290, 100, 30);
         add(female);
 
@@ -104,22 +107,22 @@ public class SignUp_1 extends JFrame{
         add(marital);
 
         // marital radio buttons
-        JRadioButton married = new JRadioButton("Married");
+        married = new JRadioButton("Married");
         married.setBounds(300, 390, 100, 30);
         add(married);
 
-        JRadioButton unMarried = new JRadioButton("Unmarried");
-        unMarried.setBounds(450, 390, 100, 30);
-        add(unMarried);
+        unmarried = new JRadioButton("Unmarried");
+        unmarried.setBounds(450, 390, 100, 30);
+        add(unmarried);
 
-        JRadioButton other = new JRadioButton("Other");
+        other = new JRadioButton("Other");
         other.setBounds(630, 390, 100, 30);
         add(other);
 
         // ensures only one is selected at a time
         ButtonGroup maritalGroup = new ButtonGroup();
         maritalGroup.add(married);
-        maritalGroup.add(unMarried);
+        maritalGroup.add(unmarried);
         maritalGroup.add(other);
 
         // 'Address'
@@ -170,10 +173,11 @@ public class SignUp_1 extends JFrame{
         areaCodeTF.setFont(new Font("Ariel", Font.BOLD, 15));
         add(areaCodeTF);
 
-        //
-        JButton next = new JButton("Next");
+        // 'next' button
+        next = new JButton("Next");
         next.setFont(new Font("Raleway", Font.BOLD, 14));
         next.setBounds(620, 660, 80, 30);
+        next.addActionListener(this);
         add(next);
 
         getContentPane().setBackground(Color.lightGray);
@@ -185,6 +189,50 @@ public class SignUp_1 extends JFrame{
         setLocationRelativeTo(null);
 
     }
+
+    // Collecting data to store in DB
+    public void actionPerformed(ActionEvent ae) {
+        String formNum = "" + random;
+        String userName = usernameTF.getText();
+        String fatherName = fatherTF.getText();
+        String birhtDate = ((JTextField)dateChooser.getDateEditor().getUiComponent()).getText();
+        String gender = null;
+        if (male.isSelected()) {
+            gender = "Male";
+        } else if (female.isSelected()) {
+            gender = "Female";
+        }
+
+        String email = emailTF.getText();
+        String marital = null;
+        if(unmarried.isSelected()) {
+            marital = "Unmarried";
+        } else if (married.isSelected()) {
+            marital = "Married";
+        } else if (other.isSelected()) {
+            marital = "Other";
+        }
+
+        String address = addressTF.getText();
+        String city = cityTF.getText();
+        String province = provinceTF.getText();
+        String areaCode = areaCodeTF.getText();
+
+        try {
+            if (userName.equals("")) {
+                JOptionPane.showMessageDialog(null, "Name is Required");
+            } else {
+                Conn c = new Conn();
+                String query = "insert into signUp values ('" + formNum + "', '"+ userName + "', '"+ fatherName +"', '"+ birhtDate +"', " +
+                        " '"+ gender +"', '"+ email +"', '"+ marital +"', '"+ address +"', '"+ city +"', '"+ province +"', '"+ areaCode +"')";
+                c.s.executeUpdate(query);   // query will execute in mysql
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+
 
     public static void main(String[] args) {
         new SignUp_1();
